@@ -110,6 +110,13 @@ small{color:var(--muted);font-size:12px}
 
 /* toast */
 .toast[hidden]{display:none}
+
+/* 宽屏：两列展示，避免看起来像被拉长的手机 */
+@media(min-width:960px){
+  .wrap{max-width:1000px}
+  .rooms{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .summary{grid-template-columns:repeat(3,1fr)}
+}
 .toast{
   position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;
   background:rgba(76,224,195,.14);border:1px solid rgba(76,224,195,.45);color:#bff6ec;
