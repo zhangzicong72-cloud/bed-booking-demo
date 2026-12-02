@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e1116">
+  <title>共享资源预约 · Demo</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="mark">R</span>
+    <div>
+      <b>共享资源预约</b>
+      <small>房间 / 床位 / 工位 · 移动端优先</small>
+    </div>
+  </div>
+  <label class="date">
+    <span>日期</span>
+    <input type="date" id="day" value="{{ board.day }}" min="{{ today }}">
+  </label>
+</header>
+
+<main class="wrap">
+  <section class="summary">
+    <div><b id="s-bookings">—</b><span>今日预约</span></div>
+    <div><b id="s-rooms">—</b><span>可用资源</span></div>
+    <div><b id="s-cooldown">30</b><span>整理间隔（分）</span></div>
+  </section>
+
+  <h2 class="sec">选一个资源</h2>
+  <div id="rooms" class="rooms">
+    {% for r in board.rooms %}
+    <article class="room" data-room="{{ r.id }}" data-name="{{ r.name }}" data-cooldown="{{ r.cooldown }}">
+      <div class="room-hd">
+        <div>
+          <h3>{{ r.name }}</h3>
+          <small>{{ r.floor }} · 可容纳 {{ r.seats }} 人 · 结束后整理 {{ r.cooldown }} 分钟</small>
+        </div>
+        <span class="dot free" data-role="dot"></span>
+      </div>
+      <div class="slots" data-role="slots">
+        {% for s, e, who in r.busy %}
+          {% set hs = s[11:16] %}{% set he = e[11:16] %}
+          <span class="chip busy">{{ hs }}–{{ he }} · {{ who }}</span>
+        {% else %}
+          <span class="chip none">今天还没有人约</span>
+        {% endfor %}
+      </div>
+      <button class="book" data-role="book">预约这个资源</button>
+    </article>
+    {% endfor %}
+  </div>
+
+  <p class="tip">
+    规则在服务端判定：同一资源不允许时间重叠；一场结束后需要一段整理时间才能再次占用。
+    界面上的灰块是已有预约，点「预约」会实时校验并给出可读原因。
+  </p>
+</main>
+
+<!-- 底部预约面板 -->
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-bg" data-close></div>
+  <form class="sheet-card" id="form">
+    <div class="sheet-hd">
+      <b id="sheet-title">预约</b>
+      <button type="button" class="x" data-close>✕</button>
+    </div>
+    <div class="two">
+      <label>开始<input type="time" name="start" value="09:00" step="900" required></label>
+      <label>结束<input type="time" name="end" value="10:00" step="900" required></label>
+    </div>
+    <label>预约人<input type="text" name="owner" placeholder="你的名字" maxlength="20" required></label>
+    <p class="err" id="err" hidden></p>
+    <button class="primary" type="submit">确认预约</button>
+  </form>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
